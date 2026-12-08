@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Список задач</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 2rem; }
+        table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
+        th, td { border: 1px solid #ccc; padding: 0.5rem 0.75rem; text-align: left; }
+        th { background: #f4f4f4; }
+        tr:nth-child(even) { background: #fafafa; }
+        .filter { margin-bottom: 1rem; }
+        .empty { color: #888; font-style: italic; }
+        .badge { padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.85rem; color: #fff; }
+        .badge-NEW { background: #0d6efd; }
+        .badge-IN_PROGRESS { background: #fd7e14; }
+        .badge-DONE { background: #198754; }
+        .badge-CANCELLED { background: #6c757d; }
+    </style>
+</head>
+<body>
+
+<h1>Задачи</h1>
+
+<!-- Фильтр по статусу -->
+<form class="filter" method="get" th:action="@{/tasks}">
+    <label for="status">Статус:</label>
+    <select id="status" name="status">
+        <option value="" th:selected="${selectedStatus == null}">Все</option>
+        <option th:each="s : ${statuses}"
+                th:value="${s}"
+                th:text="${s}"
+                th:selected="${s == selectedStatus}">
+        </option>
+    </select>
+    <button type="submit">Применить</button>
+</form>
+
+<!-- Таблица задач -->
+<table th:if="${!#lists.isEmpty(tasks)}">
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Название</th>
+        <th>Описание</th>
+        <th>Статус</th>
+        <th>Исполнитель</th>
+        <th>Создана</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="task : ${tasks}">
+        <td th:text="${task.id}">1</td>
+        <td th:text="${task.title}">Название</td>
+        <td th:text="${task.description}">Описание</td>
+        <td>
+            <span class="badge"
+                  th:classappend="'badge-' + ${task.status}"
+                  th:text="${task.status}">NEW</span>
+        </td>
+        <td th:text="${task.assignee}">—</td>
+        <td th:text="${task.createdAt != null ? #temporals.format(task.createdAt, 'dd.MM.yyyy HH:mm') : ''}">—</td>
+    </tr>
+    </tbody>
+</table>
+
+<p class="empty" th:if="${#lists.isEmpty(tasks)}">Задач нет.</p>
+
+</body>
+</html>

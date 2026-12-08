@@ -21,7 +21,7 @@ public class TaskEventPublisher {
                 task.getStatus() != null ? task.getStatus().name() : null,
                 task.getPriority() != null ? task.getPriority().name() : null,
                 task.getTaskType() != null ? task.getTaskType().name() : null,
-                task.getProjectId(),   // ← ТЕПЕРЬ РАБОТАЕТ
+                task.getProjectId(),
                 task.getCreatedBy(),
                 task.getCreatedAt()
         );

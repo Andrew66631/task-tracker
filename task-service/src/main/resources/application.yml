@@ -25,7 +25,7 @@ spring:
     locations: classpath:db/migration
     baseline-on-migrate: true
     baseline-version: 0
-    table: flyway_schema_history_tasks 
+    table: flyway_schema_history_tasks
 
   kafka:
     bootstrap-servers: localhost:9092
@@ -39,3 +39,6 @@ logging:
   level:
     com.tasktracker: DEBUG
     org.hibernate.SQL: DEBUG
+
+jwt:
+  cookie-name: jwt-token

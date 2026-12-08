@@ -72,8 +72,8 @@ public class TaskService {
         if (request.getTaskType() != null) {
             task.setTaskType(request.getTaskType());
         }
-        if (request.getProjectId() != null) {           // ← ИЗМЕНЕНО
-            task.setProjectId(request.getProjectId());  // ← ИЗМЕНЕНО
+        if (request.getProjectId() != null) {
+            task.setProjectId(request.getProjectId());
         }
 
         Task updated = taskRepository.save(task);

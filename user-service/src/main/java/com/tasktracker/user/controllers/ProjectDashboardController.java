@@ -1,14 +1,13 @@
 package com.tasktracker.user.controllers;
 
+import com.tasktracker.common.helper.HeaderHelper;
 import com.tasktracker.user.dto.CreateProjectForm;
 import com.tasktracker.user.dto.ProjectResponse;
 import com.tasktracker.user.dto.UserResponse;
 import com.tasktracker.user.service.UserService;
-import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
@@ -18,7 +17,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
@@ -31,17 +29,16 @@ public class ProjectDashboardController {
     private final RestClient projectRestClient;
     private final UserService userService;
 
-    @Value("${jwt.cookie-name}")
-    private String cookieName;
+    private final HeaderHelper headerHelper;
 
     // ===== Список =====
     @GetMapping
     public String list(HttpServletRequest request, Model model) {
-        String jwt = extractJwt(request);
+        String jwt = headerHelper.extractJwt(request);
 
         List<ProjectResponse> projects = projectRestClient.get()
                 .uri("/api/projects")
-                .header("Cookie", cookieName + "=" + jwt)
+                .header("Cookie", headerHelper.cookieName + "=" + jwt)
                 .retrieve()
                 .body(new ParameterizedTypeReference<List<ProjectResponse>>() {});
 
@@ -54,11 +51,11 @@ public class ProjectDashboardController {
     public String view(@PathVariable UUID id,
                        HttpServletRequest request,
                        Model model) {
-        String jwt = extractJwt(request);
+        String jwt = headerHelper.extractJwt(request);
 
         ProjectResponse project = projectRestClient.get()
                 .uri("/api/projects/{id}", id)
-                .header("Cookie", cookieName + "=" + jwt)
+                .header("Cookie", headerHelper.cookieName + "=" + jwt)
                 .retrieve()
                 .body(ProjectResponse.class);
 
@@ -79,13 +76,13 @@ public class ProjectDashboardController {
                          HttpServletRequest request,
                          Authentication authentication,
                          Model model) {
-        String jwt = extractJwt(request);
+        String jwt = headerHelper.extractJwt(request);
         form.setOwnerId(resolveUserId(authentication));
 
         try {
             projectRestClient.post()
                     .uri("/api/projects")
-                    .header("Cookie", cookieName + "=" + jwt)
+                    .header("Cookie", headerHelper.cookieName + "=" + jwt)
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(form)
                     .retrieve()
@@ -105,11 +102,11 @@ public class ProjectDashboardController {
     public String editForm(@PathVariable UUID id,
                            HttpServletRequest request,
                            Model model) {
-        String jwt = extractJwt(request);
+        String jwt = headerHelper.extractJwt(request);
 
         ProjectResponse project = projectRestClient.get()
                 .uri("/api/projects/{id}", id)
-                .header("Cookie", cookieName + "=" + jwt)
+                .header("Cookie", headerHelper.cookieName + "=" + jwt)
                 .retrieve()
                 .body(ProjectResponse.class);
 
@@ -129,12 +126,12 @@ public class ProjectDashboardController {
                          @ModelAttribute CreateProjectForm form,
                          HttpServletRequest request,
                          Model model) {
-        String jwt = extractJwt(request);
+        String jwt = headerHelper.extractJwt(request);
 
         try {
             projectRestClient.put()
                     .uri("/api/projects/{id}", id)
-                    .header("Cookie", cookieName + "=" + jwt)
+                    .header("Cookie", headerHelper.cookieName + "=" + jwt)
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(form)
                     .retrieve()
@@ -153,11 +150,11 @@ public class ProjectDashboardController {
     // ===== Архивирование =====
     @PostMapping("/{id}/archive")
     public String archive(@PathVariable UUID id, HttpServletRequest request) {
-        String jwt = extractJwt(request);
+        String jwt = headerHelper.extractJwt(request);
 
         projectRestClient.put()
                 .uri("/api/projects/{id}/archive", id)
-                .header("Cookie", cookieName + "=" + jwt)
+                .header("Cookie", headerHelper.cookieName + "=" + jwt)
                 .retrieve()
                 .toBodilessEntity();
 
@@ -167,27 +164,15 @@ public class ProjectDashboardController {
     // ===== Удаление =====
     @PostMapping("/{id}/delete")
     public String delete(@PathVariable UUID id, HttpServletRequest request) {
-        String jwt = extractJwt(request);
+        String jwt = headerHelper.extractJwt(request);
 
         projectRestClient.delete()
                 .uri("/api/projects/{id}", id)
-                .header("Cookie", cookieName + "=" + jwt)
+                .header("Cookie", headerHelper.cookieName + "=" + jwt)
                 .retrieve()
                 .toBodilessEntity();
 
         return "redirect:/projects";
-    }
-
-    // ===== Helpers =====
-    private String extractJwt(HttpServletRequest request) {
-        if (request.getCookies() == null) {
-            throw new IllegalStateException("No cookies");
-        }
-        return Arrays.stream(request.getCookies())
-                .filter(c -> cookieName.equals(c.getName()))
-                .map(Cookie::getValue)
-                .findFirst()
-                .orElseThrow(() -> new IllegalStateException("JWT cookie missing"));
     }
 
     private UUID resolveUserId(Authentication authentication) {
